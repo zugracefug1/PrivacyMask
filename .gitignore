@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+build/
+dist/
+dist_예전/
+*_가림결과/
+가림결과/
+tests/_출력/
+화면-*.png
+*.exe
