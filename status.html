@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="5">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보 가림 도구 · 진행 일지</title>
+<style>
+  :root{
+    --sky1:#bfe3f2; --sky2:#e9f6f1; --grass:#8fbf6a; --grass2:#6fa354; --forest:#3f6e45;
+    --ink:#3b3a33; --soft:#6d6a5c; --paper:#fffdf5; --paper2:#fbf6e6; --line:#e4dcc3;
+    --red:#c8553d; --gold:#e8b04b; --blue:#5b8fb0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Gowun Dodum","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 55%,#f6f1dc 100%);min-height:100vh;line-height:1.7}
+  /* 하늘과 구름 */
+  .sky{position:relative;height:250px;overflow:hidden}
+  .cloud{position:absolute;background:#fff;border-radius:60px;opacity:.92;filter:blur(.3px);animation:drift linear infinite}
+  .cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+  .c1{width:170px;height:46px;top:40px;left:-200px;animation-duration:70s}
+  .c1::before{width:80px;height:80px;top:-40px;left:25px}.c1::after{width:60px;height:60px;top:-28px;left:85px}
+  .c2{width:230px;height:56px;top:95px;left:-260px;animation-duration:95s;animation-delay:-40s}
+  .c2::before{width:110px;height:110px;top:-58px;left:35px}.c2::after{width:80px;height:80px;top:-38px;left:120px}
+  .c3{width:130px;height:36px;top:20px;left:-160px;animation-duration:60s;animation-delay:-25s;opacity:.75}
+  .c3::before{width:60px;height:60px;top:-30px;left:20px}.c3::after{width:46px;height:46px;top:-20px;left:66px}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 300px))}}
+  .hills{position:absolute;bottom:0;left:0;width:100%;height:120px}
+  .title{position:absolute;top:58px;width:100%;text-align:center;z-index:2}
+  .title h1{margin:0;font-size:34px;letter-spacing:2px;color:#2f4a3a;text-shadow:0 2px 0 #fff8}
+  .title p{margin:4px 0 0;color:#3f5a4a}
+  .leaf{position:absolute;font-size:18px;animation:fall 14s linear infinite;opacity:.8}
+  @keyframes fall{0%{transform:translate(0,-30px) rotate(0)}100%{transform:translate(120px,280px) rotate(360deg)}}
+  /* 본문 */
+  main{max-width:980px;margin:-10px auto 60px;padding:0 18px;position:relative;z-index:3}
+  .card{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:22px 26px;margin:18px 0;
+    box-shadow:0 6px 0 #e9e1c8, 0 12px 30px #6b5d3a18;position:relative}
+  .card h2{margin:0 0 10px;font-size:21px;color:var(--forest)}
+  .card h2 .ico{margin-right:6px}
+  .now{background:linear-gradient(135deg,#fffaf0,#f3f9ec)}
+  .now .big{font-size:20px;font-weight:bold;color:#2f4a3a}
+  .bar{height:20px;background:#ece5cf;border-radius:20px;overflow:hidden;margin:12px 0 4px;border:1px solid #ddd3b5}
+  .bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--grass) 0 14px,var(--grass2) 14px 28px);border-radius:20px;transition:width .6s}
+  .muted{color:var(--soft);font-size:14px}
+  .steps{list-style:none;padding:0;margin:0}
+  .steps li{display:flex;gap:14px;padding:12px 4px;border-bottom:1px dashed var(--line)}
+  .steps li:last-child{border-bottom:0}
+  .badge{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:bold;
+    background:#ece5cf;color:var(--soft);border:2px solid #ddd3b5}
+  .done .badge{background:var(--grass);color:#fff;border-color:var(--grass2)}
+  .doing .badge{background:var(--gold);color:#fff;border-color:#c99332;animation:pulse 1.6s infinite}
+  .wait .badge{background:#f4d9d2;color:var(--red);border-color:#e3b2a6}
+  @keyframes pulse{50%{transform:scale(1.12)}}
+  .steps b{display:block}
+  .steps .st{font-size:12px;padding:1px 9px;border-radius:10px;margin-left:6px;vertical-align:2px}
+  .done .st{background:#e3f1d8;color:#3f6e45}.doing .st{background:#fbedd0;color:#9a6a12}.todo .st{background:#eee;color:#888}.wait .st{background:#f8e0da;color:var(--red)}
+  .explain{background:var(--paper2);border-left:5px solid var(--grass);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:15px}
+  .find{border-left-color:var(--red)} .ask{border-left-color:var(--blue)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .tile{background:var(--paper2);border-radius:14px;padding:12px 14px;border:1px solid var(--line)}
+  .tile .n{font-size:26px;font-weight:bold;color:var(--forest)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--forest)}
+  code{background:#efe8d2;padding:1px 6px;border-radius:6px;font-size:13px}
+  .log li{margin:4px 0}
+  .log time{display:inline-block;min-width:48px;color:var(--blue);font-weight:bold}
+  footer{text-align:center;color:var(--soft);font-size:13px;margin:30px 0}
+  .house{position:absolute;right:-8px;top:-30px;font-size:40px}
+</style>
+</head>
+<body>
+<div class="sky">
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <span class="leaf" style="left:12%;top:0">🍃</span><span class="leaf" style="left:70%;top:10px;animation-delay:-6s">🍂</span>
+  <span class="leaf" style="left:40%;top:0;animation-delay:-10s">🍃</span>
+  <div class="title"><h1>🌿 개인정보 가림 도구 · 진행 일지</h1><p>바람 따라 한 걸음씩 — 이 페이지는 5초마다 저절로 새로고침돼요</p></div>
+  <svg class="hills" viewBox="0 0 1200 120" preserveAspectRatio="none">
+    <path d="M0 80 C 200 20, 380 30, 560 70 S 900 10, 1200 60 L1200 120 L0 120Z" fill="#a9d18b"/>
+    <path d="M0 100 C 250 60, 450 110, 700 85 S 1000 60, 1200 95 L1200 120 L0 120Z" fill="#8fbf6a"/>
+  </svg>
+</div>
+
+<main id="app"></main>
+<footer>🏡 이 페이지는 Claude가 작업하면서 직접 고쳐 써요 · status.md와 같은 내용을 쉽게 풀어 쓴 판</footer>
+
+<script>
+/* ====== 여기 내용만 바꾸면 화면이 바뀌어요 ====== */
+const S = {
+  updated: "12/15 13:38",
+  nowTitle: "📦 6단계 · exe 만들기와 exe 시험",
+  nowText: "PyInstaller로 프로그램 전체를 PrivacyMask.exe 한 파일로 묶어요. 그러면 Python이 없는 동료 PC에서도 더블클릭만으로 돌아가요. 규칙 파일은 exe 안에 넣지 않고 옆의 규칙/ 폴더에 둬서, 규칙을 고치면 exe를 다시 만들지 않아도 바로 적용돼요. 다 만든 뒤에는 지금까지의 시험을 exe로 다시 돌려요.",
+  percent: 78,
+  steps: [
+    {n:"0", t:"폴더 살펴보기 · 기획 문서 4개 만들기", s:"done", d:"README, 규칙 파일, 데이터 파일을 읽고 prd/plan/status/CLAUDE.md를 써요. 정답/ 폴더는 보지 않아요."},
+    {n:"1", t:"가림 함수 (규칙 읽기, 글 가리기)", s:"done", d:"'010-1234-5678' 같은 글자를 찾아서 '010-****-5678'로 바꾸는 핵심 부품이에요."},
+    {n:"2", t:"엑셀·텍스트 파일 처리와 보고서", s:"done", d:"엑셀의 칸 하나하나에 1단계 부품을 적용하고, 사본으로 저장하고, 무엇을 가렸는지 보고서를 써요."},
+    {n:"3", t:"정답과 비교하는 시험", s:"done", d:"사람이 미리 만들어 둔 정답과 결과를 비교해서, 규칙이 놓치거나 너무 많이 가린 곳을 찾아요."},
+    {n:"4", t:"tkinter 화면", s:"done", d:"버튼과 체크박스가 있는 창을 만들어요. Python 기본 도구(tkinter)라 따로 설치할 게 없어요."},
+    {n:"5", t:"오류 처리", s:"done", d:"규칙 파일이 깨졌거나 엑셀이 열려 있어도 프로그램이 꺼지지 않고 한국어로 알려줘요."},
+    {n:"6", t:"PyInstaller로 exe 만들기와 시험", s:"doing", d:"Python이 없는 PC에서도 더블클릭으로 돌아가는 PrivacyMask.exe 한 파일로 묶어요."},
+    {n:"7", t:"사용 안내문(README)", s:"todo", d:"동료가 읽고 바로 쓸 수 있는 설명서를 써요."}
+  ],
+  tiles: [
+    {k:"시험 통과", v:"66/66", d:"1단계 31 · 2단계 10 · 3단계 8 · 4단계 2 · 5단계 15"},
+    {k:"정답 개인정보", v:"212/212", d:"모두 가림 ✓"},
+    {k:"오탐(잘못 가림)", v:"25 → 0", d:"계좌번호 규칙 한 줄 수정"},
+    {k:"놓침", v:"39 → 0", d:"통째로 가릴 열: 이름·담당자·사번"}
+  ],
+  finds: [
+    {t:"🛡️ 5단계 결과 — 일부러 사고를 쳐 봤어요", d:"아래 상황을 하나하나 만들어서, 프로그램이 꺼지지 않고 한국어로 알려주는지 시험했어요 (15개 모두 통과).<br>• 규칙 파일이 없음 → <code>규칙 파일을 찾을 수 없어요: …</code><br>• JSON 콜론 하나 빠짐 → <code>규칙 파일 형식(JSON)이 잘못됐어요: 12번째 줄 …</code><br>• 정규식 괄호 짝이 틀림 → <code>&#39;카드번호&#39; 규칙의 정규식이 잘못됐어요</code> → 그 규칙만 빼고 계속<br>• 메모장에서 ANSI로 저장한 규칙 → UTF-8로 다시 저장하라고 안내<br>• 엑셀이 원본을 열고 있음 → <code>엑셀에서 열려 있어 읽을 수 없어요. 엑셀을 닫고…</code> → 그 파일만 실패, 나머지는 계속<br>• 결과 사본이 엑셀에 열려 있음 → <code>저장할 수 없어요</code><br>• 결과 폴더를 입력 폴더 안으로 지정 → <code>원본을 보호할 수 없어요</code><br>• 망가진 엑셀, 없는 파일, 잘못된 명령어, 화면에서 대상 안 고르고 가리기 → 모두 안내 메시지<br>💡 엑셀이 열린 상황은 윈도우 기능으로 파일을 독점 잠금해서 똑같이 흉내 냈어요."},
+    {t:"🖼️ 4단계 결과 — 이렇게 생긴 창이에요", d:"<img src=\"docs/화면.png\" style=\"max-width:100%;border-radius:12px;border:2px solid #e4dcc3\"><br>맨 위에 하늘·구름·언덕·빨간 지붕 집을 그렸어요 🏡 ① 대상 고르기 → ② 규칙 켜고 끄기 → ③ 가릴 열·방식 → ④ 가리기 순서로 위에서 아래로 따라가면 돼요. 가리는 동안에도 창이 멈추지 않도록 일은 뒤에서(스레드) 하고, 진행 메시지만 화면에 보내요. 실제로 창을 띄워 데이터 폴더 복사본을 가려 보니 212건을 가렸어요."},
+    {t:"🎯 3단계 결과 — 정답과 똑같이 맞았어요", d:"<b>① 기본 규칙 그대로 돌렸을 때</b>: 프로그램 결과가 정답 파일의 설명과 <b>한 건도 다르지 않게</b> 맞았어요. 맞게 가림 173건, 잘못 가림 25건(주문번호), 놓침 39건(이름·담당자·사번 열). 프로그램이 정답이 기준으로 삼은 규칙을 정확히 따른다는 뜻이에요.<br><b>② 문제 고치기</b>: 코드는 손대지 않고 <code>규칙/가림규칙.json</code>의 계좌번호 한 줄만 고쳤어요. 예전 규칙은 숫자-숫자-숫자 모양이면 다 계좌로 봐서 <code>2026-1214-1512</code> 같은 주문번호까지 가렸어요. 새 규칙은 <code>숫자3-숫자2-숫자6</code>(예: 937-12-708666) 모양만 계좌로 봐요. 같은 수정이 <code>가림규칙_고친예.json</code>에도 들어 있었어요.<br><b>③ 놓침 해결</b>: 직급 없이 이름만 있는 칸과 사번은 규칙이 아니라 <b>통째로 가릴 열</b>에 <code>이름, 담당자, 사번</code>을 적어서 해결해요.<br><b>④ 최종</b>: 정답 212건 모두 가림, 오탐 0 · 놓침 0. 날짜·금액·로트번호·접수번호·주문번호(가리면 안 되는 값)는 그대로 남아요."},
+    {t:"✅ 2단계에서 만든 것 — 쉽게 말하면", d:"<b>files.py</b>: 고른 파일·폴더에서 엑셀(.xlsx)·텍스트(.txt)·CSV를 찾아 칸마다 가림 함수를 적용해요. 원본은 열어서 읽기만 하고, 가린 사본은 <code>원래이름_가림.xlsx</code>로 결과 폴더에 따로 저장해요. 결과 폴더를 입력 폴더 안으로 지정하면 원본을 지키려고 거절해요.<br><b>report.py</b>: 가림보고서.html에 파일·규칙별 건수와 위치(시트·셀)를 적어요. 원래 값은 하나도 적지 않아요 (시험으로 확인).<br><b>cli.py</b>: 화면 없이 <code>PrivacyMask.exe --cli 데이터폴더 --columns \"이름,담당자,사번\"</code>처럼 명령 한 줄로 처리해요. 시험할 때 이걸 써요.<br><b>시험 결과</b>: 데이터 복사본 처리 → 237건 가림 = 정답 212건 + 주문번호 오탐 25건. 가명 모드에서 이영희는 세 파일 모두 같은 번호로 나왔어요."},
+    {t:"🌱 1단계에서 만든 것 — 쉽게 말하면", d:"<b>① 규칙 읽기</b>: 규칙/가림규칙.json을 열어 '주민등록번호는 이런 모양' 같은 찾기 패턴 9개를 순서대로 준비해요. 패턴이 잘못 적혀 있으면 그 규칙만 빼고 '어느 규칙이 틀렸는지' 한국어로 알려줘요.<br><b>② 글 가리기</b>: 규칙을 위에서부터 하나씩 대 보고, 이미 가린 자리는 뒤 규칙이 다시 건드리지 않아요. 그래서 전화번호가 계좌번호로 두 번 가려지는 일이 없어요.<br><b>③ 가명 번호표</b>: '홍길동'이 처음 나오면 이름-01, 다시 나오면 또 이름-01. 이 번호표는 프로그램이 켜져 있는 동안 메모리에만 있고 파일로 남지 않아요.<br><b>④ 통째로 가릴 열</b>: '담당자' 열의 '권나래 부장' → '권*래 부장'처럼 이름만 가리고 직급은 남겨요."},
+    {t:"회의메모로 해 본 결과 (일부 가림)", d:"<code>참석: 홍*동 부장, 김*수 과장, 이*희 대리</code><br><code>담당 박*수 과장 (010-****-8971)</code><br><code>대표번호 02-***-6083, 메일 ch***@example.com</code><br><code>주문번호 2026-****-*521</code> ← 🚨 주문번호가 계좌로 가려졌어요! 아래 첫 번째 문제가 실제로 보이는 거예요. 규칙 파일 문제라 3단계에서 고쳐요."},
+    {t:"계좌번호 규칙이 주문번호까지 가려요 🚨", d:"'고객클레임_접수.xlsx'의 주문번호 <code>2026-1214-1512</code> 24건과 회의메모의 주문번호 1건이 '계좌번호'로 잘못 잡혀요. 숫자-숫자-숫자 모양이면 다 계좌로 보는 규칙이라서 그래요. 같이 들어 있던 <code>가림규칙_고친예.json</code>은 계좌를 '3자리-2자리-6자리'로 좁혀서 이 문제를 고친 예시예요. 3단계 시험에서 정답과 비교해 확정할게요."},
+    {t:"이름만 있는 칸은 규칙으로 못 잡아요", d:"'김철수 부장'처럼 직급이 붙어야 이름 규칙이 잡혀요. 교육비환급의 '이름' 열(김철수)이나 협력사 '담당자' 열(권나래)은 직급이 옆 칸에 있어서 못 잡아요 → 그래서 <b>'통째로 가릴 열'</b> 기능이 꼭 필요해요."},
+    {t:"사번(K3001)을 잡는 규칙이 없어요", d:"사번도 '통째로 가릴 열'에 <code>사번</code>을 적어야 가려져요. 일부 가림 모양은 K**01."},
+    {t:"회사 대표전화(02-542-8558)도 '일반전화'로 가려져요", d:"개인 번호가 아니라 회사 번호라 가려야 할지는 정답 파일 기준을 따를게요."}
+  ],
+  asks: [
+    {t:"예전 dist/PrivacyMask.exe", d:"6단계에서 새로 빌드할 때 예전 exe는 dist_예전/ 으로 옮겨 두고 새로 만들어요 (지우지 않음)."}
+  ],
+  glossary: [
+    ["정규식", "글자 모양을 찾는 '패턴'. 예: 010-숫자4개-숫자4개 모양 찾기"],
+    ["exe", "더블클릭으로 실행하는 윈도우 프로그램 파일"],
+    ["PyInstaller", "Python 프로그램을 exe 한 파일로 묶어 주는 도구"],
+    ["tkinter", "Python에 기본으로 들어 있는 창(버튼·체크박스) 만드는 도구"],
+    ["가명", "진짜 이름 대신 '이름-01'처럼 번호를 붙이는 것. 같은 사람은 늘 같은 번호"],
+    ["prd / plan / status", "무엇을 만들지 / 어떤 순서로 / 지금 어디까지"]
+  ],
+  log: [
+    ["13:19","폴더 열어봄: 데이터 4개, dist/에 예전 exe와 규칙 2개 발견"],
+    ["13:21","엑셀 3개·회의메모 내용 읽음 (정답/ 폴더는 열지 않음)"],
+    ["13:22","규칙 9개를 데이터에 시험 삼아 대 봄 → 계좌번호 규칙 오탐 발견"],
+    ["13:23","이 진행 일지 페이지를 만들어 띄움"],
+    ["13:24","✅ prd.md · plan.md · CLAUDE.md · status.md 완성 → plan 확인 기다림"],
+    ["13:27","👍 plan 확인 받음 → 1단계 시작! 작업 공간(.venv, Python 3.13)과 개발용 규칙/ 폴더 만듦"],
+    ["13:28","✍️ src/masker.py 작성 — 규칙 읽기, 항목별 일부 가림 8종, 가명 번호표, 통째로 가릴 열"],
+    ["13:29","🧪 시험 31개 전부 통과 · 회의메모에 세 방식 적용해 봄 (파일은 만들지 않음)"],
+    ["13:31","✅ 1단계 완료, status 갱신"],
+    ["13:31","🏃 끝까지 진행 요청 받음 · 정답/가림정답.md 도착 확인 · 2단계 시작"],
+    ["13:34","✍️ files.py(엑셀·텍스트·CSV), report.py(보고서), cli.py·main.py(명령줄 모드) 작성 → 데이터 복사본으로 돌려 보니 237건 = 정답 212 + 주문번호 오탐 25 🎯"],
+    ["13:34","✅ 2단계 완료 — 시험 10개 추가(원본 불변·보고서에 원래 값 없음·가명 일관성·CP949·CSV·수식 칸 등) 41/41 통과 → 3단계 시작"],
+    ["13:35","✅ 3단계 완료 — 정답 비교 시험 8개. 기본 규칙은 정답 설명(173/25/39)과 똑같이 재현 → 계좌번호 규칙만 고치니 212/212, 오탐 0·놓침 0 · 전체 49/49"],
+    ["13:37","✅ 4단계 완료 — tkinter 화면(gui.py) · 창을 자동으로 띄워 가리기 눌러 보고 스크린샷 확인 · 잘린 부분 고침 · 화면 시험 2개 추가 51/51"],
+    ["13:38","✅ 5단계 완료 — 오류 시험 15개(규칙 없음·JSON 깨짐·정규식 오류·ANSI·엑셀 열림 2종·결과 폴더 위치 3종·망가진 엑셀 등) 전부 통과, 66/66 → 6단계 시작"]
+  ]
+};
+/* ============================================== */
+const L={done:"완료",doing:"진행 중",todo:"대기",wait:"확인 필요"};
+const ico={done:"✓",doing:"✎",todo:"",wait:"?"};
+document.getElementById('app').innerHTML = `
+ <section class="card now"><span class="house">🏡</span>
+  <h2><span class="ico">🌤️</span>지금 하는 일</h2>
+  <div class="big">${S.nowTitle}</div>
+  <p>${S.nowText}</p>
+  <div class="bar"><i style="width:${S.percent}%"></i></div>
+  <div class="muted">전체 진행 ${S.percent}% · 마지막 갱신 ${S.updated}</div>
+ </section>
+ <section class="card"><h2><span class="ico">🗺️</span>한눈에 보기</h2>
+  <div class="grid">${S.tiles.map(x=>`<div class="tile"><div class="muted">${x.k}</div><div class="n">${x.v}</div><div class="muted">${x.d}</div></div>`).join('')}</div>
+ </section>
+ <section class="card"><h2><span class="ico">🌱</span>단계별 길</h2>
+  <ul class="steps">${S.steps.map(x=>`<li class="${x.s}"><div class="badge">${ico[x.s]||x.n}</div><div><b>${x.n}단계 · ${x.t}<span class="st">${L[x.s]}</span></b><span class="muted">${x.d}</span></div></li>`).join('')}</ul>
+ </section>
+ <section class="card"><h2><span class="ico">🔎</span>발견한 것 (쉽게 풀어서)</h2>
+  ${S.finds.map(x=>`<div class="explain find"><b>${x.t}</b><br>${x.d}</div>`).join('')}
+ </section>
+ <section class="card"><h2><span class="ico">💌</span>물어볼 것</h2>
+  ${S.asks.map(x=>`<div class="explain ask"><b>${x.t}</b><br>${x.d}</div>`).join('')}
+ </section>
+ <section class="card"><h2><span class="ico">📖</span>낱말 풀이</h2>
+  <table>${S.glossary.map(g=>`<tr><th>${g[0]}</th><td>${g[1]}</td></tr>`).join('')}</table>
+ </section>
+ <section class="card"><h2><span class="ico">🕰️</span>작업 일지</h2>
+  <ul class="log">${S.log.map(l=>`<li><time>${l[0]}</time>${l[1]}</li>`).join('')}</ul>
+ </section>`;
+</script>
+</body>
+</html>
